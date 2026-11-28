@@ -1,25 +1,20 @@
-"use client";
-import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll } from "framer-motion";
-import { Smooth, Preloader } from "../components/Fx";
-import { Navbar, Hero, Stats, Work, Services, Approach, Team, Tech, Reviews, Blog, Contact, Footer } from "../components/sections";
+import JsonLd from "../components/JsonLd";
+import { Hero, Stats, Work, Services, Approach, Team, Tech, Reviews, Blog, Faq, Contact } from "../components/sections";
+import { SITE, OG_DEFAULT } from "../lib/site";
+import { homeGraph } from "../lib/schema";
+
+export const metadata = {
+  title: { absolute: SITE.title },
+  description: SITE.description,
+  alternates: { canonical: "/" },
+  openGraph: { url: "/", title: SITE.title, description: SITE.description, images: [OG_DEFAULT] },
+};
 
 export default function Page() {
-  const [dark, setDark] = useState(true);
-  const [ready, setReady] = useState(false);
-  const { scrollYProgress } = useScroll();
-  const done = useCallback(() => setReady(true), []);
-  useEffect(() => { document.documentElement.dataset.theme = dark ? "dark" : "light"; }, [dark]);
   return (
     <>
-      <Smooth />
-      <AnimatePresence>{!ready && <Preloader onDone={done} />}</AnimatePresence>
-      <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
-      <Navbar dark={dark} setDark={setDark} ready={ready} />
-      <main>
-        <Hero ready={ready} /><Stats /><Work /><Services /><Approach /><Team /><Tech /><Reviews /><Blog /><Contact />
-      </main>
-      <Footer />
+      <JsonLd data={homeGraph()} />
+      <Hero /><Stats /><Work /><Services /><Approach /><Team /><Tech /><Reviews /><Blog /><Faq /><Contact />
     </>
   );
 }

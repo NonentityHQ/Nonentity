@@ -1,0 +1,9 @@
+/* TEAM */
+Co-Founder, AI & Backend Lead: Tushar Upadhyay
+Co-Founder, Full-Stack Lead: Jatin Mourya
+Site: Nonentity — Independent Software Studio
+Location: Khandwa, Madhya Pradesh, India
+
+/* SITE */
+Stack: Next.js, React, Framer Motion, Lenis
+Standards: HTML5, CSS3, schema.org JSON-LD, llms.txt
