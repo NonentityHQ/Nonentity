@@ -1,89 +1,27 @@
 "use client";
-import { Fragment, useEffect, useRef, useSyncExternalStore } from "react";
-import {
-  motion, useMotionValue, useSpring, useTransform, useInView, animate, useMotionTemplate, useReducedMotion,
-} from "framer-motion";
+import { Fragment, useEffect, useRef } from "react";
+import { motion, useMotionValue, useTransform, useInView, animate, useReducedMotion } from "framer-motion";
 
-/* ---------- lightweight mode ----------
-   phones / touch / reduced-motion: no 3D tilt, no springs. One shared media query for the whole app
-   (useSyncExternalStore => no hydration mismatch and no remounting when the value flips). */
-const Q = "(max-width: 900px), (hover: none), (prefers-reduced-motion: reduce)";
-let mql;
-const getMql = () => (mql ||= window.matchMedia(Q));
-const subscribe = (cb) => { const m = getMql(); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
-export const useLite = () => useSyncExternalStore(subscribe, () => getMql().matches, () => false);
+/* one easing curve for the whole site = consistent, calm feel */
+export const E = [0.22, 0.68, 0.18, 1];
 
-export const E = [0.22, 0.68, 0.18, 1]; /* one easing curve for the whole site = consistent, premium feel */
-
-export const rv = (lite, from, i = 0) => ({
-  initial: lite ? { opacity: 0, y: 24 } : from,
-  whileInView: { opacity: 1, x: 0, y: 0, rotateX: 0, rotateY: 0, scale: 1 },
-  viewport: { once: true, margin: "-40px" },
-  transition: { duration: lite ? 0.55 : 0.9, delay: Math.min(i, 6) * (lite ? 0.05 : 0.08), ease: E },
-  style: lite ? undefined : { transformPerspective: 1000 },
-});
-
-/* ---------- 3D tilt card with mouse-following glare ---------- */
-export function Tilt({ children, className = "", max = 10, glare = true, ...rest }) {
-  const lite = useLite();
-  const x = useMotionValue(0), y = useMotionValue(0);
-  const px = useMotionValue(-300), py = useMotionValue(-300);
-  const cfg = { stiffness: 170, damping: 20, mass: 0.6 };
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [max, -max]), cfg);
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-max, max]), cfg);
-  const bg = useMotionTemplate`radial-gradient(240px circle at ${px}px ${py}px, rgba(255,200,170,.13), transparent 65%)`;
-  const move = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    x.set((e.clientX - r.left) / r.width - 0.5);
-    y.set((e.clientY - r.top) / r.height - 0.5);
-    px.set(e.clientX - r.left); py.set(e.clientY - r.top);
-  };
-  const leave = () => { x.set(0); y.set(0); };
-  const fx = lite ? {} : { style: { rotateX, rotateY, transformPerspective: 900 }, onMouseMove: move, onMouseLeave: leave, whileHover: { scale: 1.025 }, transition: { type: "spring", stiffness: 260, damping: 24 } };
-  return (
-    <motion.div className={`tilt ${className}`} {...fx} {...rest}>
-      {children}
-      {glare && !lite && <motion.span className="glare" style={{ background: bg }} />}
-    </motion.div>
-  );
-}
-
-/* ---------- magnetic hover ---------- */
-export function Magnetic({ children, s = 0.3 }) {
-  const lite = useLite();
-  const x = useMotionValue(0), y = useMotionValue(0);
-  const cfg = { stiffness: 200, damping: 16, mass: 0.5 };
-  const sx = useSpring(x, cfg), sy = useSpring(y, cfg);
-  const fx = lite ? {} : {
-    style: { x: sx, y: sy },
-    onMouseMove: (e) => { const r = e.currentTarget.getBoundingClientRect(); x.set((e.clientX - r.left - r.width / 2) * s); y.set((e.clientY - r.top - r.height / 2) * s); },
-    onMouseLeave: () => { x.set(0); y.set(0); },
-  };
-  return <motion.span className="mag" {...fx}>{children}</motion.span>;
-}
-
-/* ---------- section entrance: calm fade only (children rise individually). No transform on the section itself, so anchor/nav scrolling lands exactly ---------- */
+/* ---------- section wrapper: no transform / opacity on the section itself, so anchor links always land exactly ---------- */
 export function Section({ id, className = "", children, ...rest }) {
-  return (
-    <motion.section id={id} className={`sec wrap row ${className}`} {...rest}
-      initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.9, ease: E }}>
-      {children}
-    </motion.section>
-  );
+  return <section id={id} className={`sec wrap ${className}`} {...rest}>{children}</section>;
 }
 
-/* ---------- masked word-by-word reveal (keeps real spaces between words so crawlers read "Products we’ve built.") ---------- */
+/* ---------- masked word-by-word heading reveal (real spaces stay in the DOM for crawlers / screen readers) ---------- */
 export function Words({ text, delay = 0 }) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -8% 0px" });
+  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
   const words = text.split(" ");
   return (
     <span ref={ref}>
       {words.map((w, i) => (
         <Fragment key={i}>
           <span className="wmask">
-            <motion.span className="wmask-in" initial={{ y: "112%", rotate: 3 }} animate={inView ? { y: 0, rotate: 0 } : undefined}
-              transition={{ duration: 0.85, delay: delay + i * 0.06, ease: E }}>{w}</motion.span>
+            <motion.span className="wmask-in" initial={{ y: "108%" }} animate={inView ? { y: 0 } : undefined}
+              transition={{ duration: 0.8, delay: delay + i * 0.05, ease: E }}>{w}</motion.span>
           </span>
           {i < words.length - 1 ? " " : null}
         </Fragment>
@@ -92,7 +30,7 @@ export function Words({ text, delay = 0 }) {
   );
 }
 
-/* ---------- counters: animate a motion value (no React re-render per frame); real number stays in the DOM for crawlers/screen readers ---------- */
+/* ---------- counters: animate a motion value (no React re-render per frame); the real number stays in the DOM ---------- */
 export function Count({ to, suffix = "" }) {
   const ref = useRef(null);
   const reduce = useReducedMotion();
@@ -102,7 +40,7 @@ export function Count({ to, suffix = "" }) {
   useEffect(() => {
     if (!inView) return;
     if (reduce) { mv.set(to); return; }
-    const c = animate(mv, to, { duration: 2.2, ease: E });
+    const c = animate(mv, to, { duration: 1.6, ease: E });
     return () => c.stop();
   }, [inView, to, reduce, mv]);
   return (
@@ -128,7 +66,7 @@ export function CountText({ s }) {
   useEffect(() => {
     if (!inView) return;
     if (reduce) { t.set(1); return; }
-    const c = animate(t, 1, { duration: 1.6, ease: E });
+    const c = animate(t, 1, { duration: 1.4, ease: E });
     return () => c.stop();
   }, [inView, reduce, t]);
   return (
@@ -139,11 +77,12 @@ export function CountText({ s }) {
   );
 }
 
+/* eyebrow + heading + text block used at the start of every section */
 export const Side = ({ label, title, text, children, id }) => (
   <div className="side">
-    <div className="eyebrow">{label}</div>
+    <div className="eyebrow" data-r>{label}</div>
     {title && <h2 className="serif" id={id}><Words text={title} /></h2>}
-    {text && <p>{text}</p>}
+    {text && <p data-r>{text}</p>}
     {children}
   </div>
 );

@@ -32,14 +32,12 @@ export const metadata = {
 };
 
 export const viewport = {
-  width: "device-width", initialScale: 1, colorScheme: "dark light",
-  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#0a0706" }, { media: "(prefers-color-scheme: light)", color: "#fbf6f3" }],
+  width: "device-width", initialScale: 1, colorScheme: "dark", themeColor: "#0b0807",
 };
 
-/* Runs before first paint: applies the saved theme (default "dark"; change DEFAULT to "system" to follow the visitor's OS)
-   and marks returning sessions so the intro never flashes. */
-const DEFAULT_THEME = "dark";
-const themeScript = `(function(){try{var d=document.documentElement,t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t='${DEFAULT_THEME}'==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):'${DEFAULT_THEME}'}d.dataset.theme=t;d.style.colorScheme=t;if(sessionStorage.getItem('pre'))d.classList.add('pre-seen')}catch(e){}})();`;
+/* Runs before first paint: the site is dark-only, and the animation layer (class "anim") is switched on unless the visitor prefers reduced motion.
+   Without the class nothing is ever hidden, so content is always visible when JS or animations are off. */
+const themeScript = `(function(){try{var d=document.documentElement;d.dataset.theme='dark';d.style.colorScheme='dark';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('anim')}catch(e){}})();`;
 
 export default function RootLayout({ children }) {
   return (

@@ -4,19 +4,17 @@ import { usePathname } from "next/navigation";
 
 const OFFSET = 84; /* sticky navbar */
 
-/* Smoothly scroll to a section id (or the very top) using Lenis when it is running, native smooth-scroll otherwise. */
+/* Scroll to a section id (or the very top) with the browser's native smooth scrolling. */
 export function scrollToId(id) {
   const el = id ? document.getElementById(id) : null;
   if (id && !el) return false;
   const top = el ? Math.max(0, el.getBoundingClientRect().top + window.scrollY - OFFSET) : 0;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (window.__lenis && !reduce) window.__lenis.scrollTo(top, { duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) });
-  else window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+  window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
   return true;
 }
 
-/* <Link> that never fights the smooth scroller: links to "/" or "/#section" while already on the home page
-   are handled here (Next.js would call window.scrollTo itself, which Lenis then undoes → page "sticks"). */
+/* <Link> that smooth-scrolls to "/" or "/#section" when we are already on the home page; otherwise normal navigation. */
 export default function Anchor({ href, onClick, children, ...rest }) {
   const pathname = usePathname();
   const handle = (e) => {

@@ -1,4 +1,4 @@
-# Nonentity — Next.js + Framer Motion + Lenis
+# Nonentity — Next.js + GSAP + Framer Motion
 
     npm install
     npm run dev      # http://localhost:3000
@@ -13,6 +13,6 @@
 - `lib/data.js` — projects (real https URLs), services, team, FAQ.   `lib/posts.js` — blog articles.
 - `lib/site.js` — domain, title, description, keywords, product domains.   `lib/schema.js` — JSON-LD.
 - `app/robots.js`, `app/sitemap.js`, `app/manifest.js`, `app/feed.xml`, `app/llms.txt`, `app/llms-full.txt`, `app/.well-known/security.txt` — generated from the data above, so they never go out of sync.
-- `components/chrome.js` — navbar, footer, theme switch (circular reveal), intro. `components/ui.js` — motion primitives.
+- `components/chrome.js` — navbar, footer, page shell. `components/sections.js` — home sections (hero timeline, approach sequence). `components/motion.js` — GSAP scroll-reveal (`data-r` on any element fades it up once when it enters the viewport). `components/ui.js` — small Framer Motion helpers (heading reveal, counters).
 - Images are WebP (`public/projects`, `public/team`); tech logos stay SVG (vector).
-- Theme default is dark; set `DEFAULT_THEME = "system"` in `app/layout.js` to follow the visitor's OS.
+- The site is dark-only. The animation layer is switched on by the `anim` class on `<html>` (set in `app/layout.js`, never for `prefers-reduced-motion`); without it nothing is hidden.
