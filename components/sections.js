@@ -29,11 +29,10 @@ export function Hero() {
     try {
       ctx = gsap.context(() => {
         const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.fromTo("[data-hero=eyebrow]", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7 }, 0.05)
-          .fromTo(".hl .mask > span", { yPercent: 110 }, { yPercent: 0, duration: 1.05, stagger: 0.12 }, 0.12)
-          .fromTo("[data-hero=fade]", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.12 }, 0.65)
-          .fromTo(".orbit-line", { opacity: 0 }, { opacity: 1, duration: 1.4 }, 0.3)
-          .fromTo(".dev-a", { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 1.25, stagger: 0.14 }, 0.35);
+        /* the headline (and its label) are CSS-animated and already in; everything else follows it */
+        tl.fromTo("[data-hero=fade]", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.12 }, 0.2)
+          .fromTo(".orbit-line", { opacity: 0 }, { opacity: 1, duration: 1.4 }, 0.35)
+          .fromTo(".dev-a", { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 1.25, stagger: 0.14 }, 0.45);
 
         /* very slow idle drift, started after the entrance */
         gsap.utils.toArray(".dev-a", el).forEach((d, i) => {
@@ -67,11 +66,11 @@ export function Hero() {
     <div className="hero-wrap" id="home" ref={root}>
       <div className="wrap hero">
         <div className="hero-copy">
-          <p className="eyebrow" data-hero="eyebrow">Independent software studio</p>
+          <p className="eyebrow hero-eb">Independent software studio</p>
           <h1 className="serif hl">
-            <span className="mask"><span>Software that{" "}</span></span>
-            <span className="mask"><span>survives contact{" "}</span></span>
-            <span className="mask"><span>with <em>reality.</em></span></span>
+            <span className="mask"><span style={{ "--i": 0 }}>Software that{" "}</span></span>
+            <span className="mask"><span style={{ "--i": 1 }}>survives contact{" "}</span></span>
+            <span className="mask"><span style={{ "--i": 2 }}>with <em>reality.</em></span></span>
           </h1>
           <p className="lead" data-hero="fade">
             We design and build SaaS products, AI systems and automation for organizations that need reliable technology, not demos.

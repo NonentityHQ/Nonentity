@@ -26,13 +26,17 @@ img{max-width:100%}
 
 /* ----- animation layer: initial states (only when <html class="anim">; see layout.js) ----- */
 .anim [data-r],.anim [data-hero]{opacity:0}
-.anim .hl .mask>span{transform:translateY(110%)}
 .anim .dev-a,.anim .orbit-line{opacity:0}
 .anim .step{opacity:0}
 .anim .conn{transform:scaleX(0)}
 @keyframes show{to{opacity:1;transform:none}}
-/* safety net for the hero copy: if the script never runs, the text still appears */
-.anim [data-hero],.anim .hl .mask>span{animation:show .01s 4.5s forwards}
+@keyframes rise{from{transform:translateY(110%)}to{transform:none}}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* The headline is pure CSS so it appears on first paint, before any JavaScript has loaded: it always comes in first. */
+.anim .hl .mask>span{animation:rise 1s var(--ease) both;animation-delay:calc(var(--i,0)*.11s + .05s)}
+.anim .hero-eb{animation:fadeup .7s var(--ease) both}
+/* safety net: if the script never runs, the rest of the hero copy still appears */
+.anim [data-hero]{animation:show .01s 4.5s forwards}
 
 /* ----- shared bits ----- */
 .eyebrow{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--ac);font-weight:600}
